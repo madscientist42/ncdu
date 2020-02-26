@@ -31,7 +31,7 @@
 #include <khashl.h>
 
 
-static struct dir *root;   /* root directory struct we're scanning */
+struct dir *root;   /* root directory struct we're scanning */
 static struct dir *curdir; /* directory item that we're currently adding items to */
 static struct dir *orig;   /* original directory, when refreshing an already scanned dir */
 

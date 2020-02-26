@@ -259,6 +259,15 @@ void browse_draw() {
   char *tmp;
   int selected = 0, i;
 
+  extern struct dir *root;   /* root directory struct we're scanning */
+  if (pstate == ST_CALC) {
+    static bool open = false;
+    if (!open) {
+      dirlist_open(root);
+      open = true;
+    }
+  }
+
   erase();
   t = dirlist_get(0);
 
