@@ -99,6 +99,12 @@ Provide a full-screen ncurses interface while scanning a directory or importing
 a file. This is the only interface that provides feedback on any non-fatal
 errors while scanning.
 
+=item -3
+
+Provide a full-screen ncurses interface while scanning a directory or importing
+a file. This interface provides the ability to browse the filesystem while
+scanning is in progress.
+
 =item -q
 
 Quiet mode. While scanning or importing the directory, ncdu will update the
