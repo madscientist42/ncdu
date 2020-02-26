@@ -52,7 +52,7 @@ static long lastupdate = 999;
 
 static void screen_draw() {
   switch(pstate) {
-    case ST_CALC:   browse_draw();    break;
+    case ST_CALC:   dir_draw();    break;
     case ST_BROWSE: browse_draw(); break;
     case ST_HELP:   help_draw();   break;
     case ST_SHELL:  shell_draw();  break;
@@ -98,7 +98,7 @@ int input_handle(int wait) {
       continue;
     }
     switch(pstate) {
-      case ST_CALC:   return browse_key(ch);
+      case ST_CALC:   return dir_key(ch);
       case ST_BROWSE: return browse_key(ch);
       case ST_HELP:   return help_key(ch);
       case ST_DEL:    return delete_key(ch);
@@ -133,6 +133,7 @@ static void argv_parse(int argc, char **argv) {
     { '0', 0, "-0" },
     { '1', 0, "-1" },
     { '2', 0, "-2" },
+    { '3', 0, "-3" },
     {  1,  1, "--exclude" },
     { 'X', 1, "-X,--exclude-from" },
     { 'L', 0, "-L,--follow-symlinks" },
@@ -160,7 +161,7 @@ static void argv_parse(int argc, char **argv) {
       printf("  -r                         Read only\n");
       printf("  -o FILE                    Export scanned directory to FILE\n");
       printf("  -f FILE                    Import scanned directory from FILE\n");
-      printf("  -0,-1,-2                   UI to use when scanning (0=none,2=full ncurses)\n");
+      printf("  -0,-1,-2,-3                UI to use when scanning (0=none,2=full ncurses,3=browse while scanning)\n");
       printf("  --si                       Use base 10 (SI) prefixes instead of base 2\n");
       printf("  --exclude PATTERN          Exclude files that match PATTERN\n");
       printf("  -X, --exclude-from FILE    Exclude files that match any pattern in FILE\n");
@@ -182,6 +183,7 @@ static void argv_parse(int argc, char **argv) {
     case '0': dir_ui = 0; break;
     case '1': dir_ui = 1; break;
     case '2': dir_ui = 2; break;
+    case '3': dir_ui = 3; break;
     case 'Q': confirm_quit = 1; break;
     case  1 : exclude_add(val); break; /* --exclude */
     case 'X':
@@ -295,7 +297,7 @@ int main(int argc, char **argv) {
   read_locale();
   argv_parse(argc, argv);
 
-  if(dir_ui == 2)
+  if(dir_ui == 2 || dir_ui == 3)
     init_nc();
 
   while(1) {

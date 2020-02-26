@@ -205,6 +205,9 @@ void dir_draw() {
     else
       draw_progress();
     break;
+  case 3:
+    browse_draw();
+    break;
   }
 }
 
@@ -212,21 +215,27 @@ void dir_draw() {
 /* This function can't be called unless dir_ui == 2
  * (Doesn't really matter either way). */
 int dir_key(int ch) {
-  if(dir_fatalerr)
-    return 1;
-  if(confirm_quit && confirm_quit_while_scanning_stage_1_passed) {
-    if (ch == 'y'|| ch == 'Y') {
+  switch (dir_ui) {
+  case 3:
+    browse_key(ch);
+    break;
+  default:
+    if(dir_fatalerr)
       return 1;
-    } else {
-      confirm_quit_while_scanning_stage_1_passed = 0;
-      return 0;
+    if(confirm_quit && confirm_quit_while_scanning_stage_1_passed) {
+      if (ch == 'y'|| ch == 'Y') {
+        return 1;
+      } else {
+        confirm_quit_while_scanning_stage_1_passed = 0;
+        return 0;
+      }
+    } else if(ch == 'q') {
+      if(confirm_quit) {
+        confirm_quit_while_scanning_stage_1_passed = 1;
+        return 0;
+      } else
+        return 1;
     }
-  } else if(ch == 'q') {
-    if(confirm_quit) {
-      confirm_quit_while_scanning_stage_1_passed = 1;
-      return 0;
-    } else
-      return 1;
   }
   return 0;
 }
