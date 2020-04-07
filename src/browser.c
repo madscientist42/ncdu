@@ -74,8 +74,8 @@ static void browse_draw_info(struct dir *dr) {
       ncaddstr(4, 9, fmtmode(e->mode));
       ncprint(4, 26, "%d", e->uid);
       ncprint(4, 38, "%d", e->gid);
-      time_t t = (time_t)e->mtime;
-      strftime(mbuf, sizeof(mbuf), "%Y-%m-%d %H:%M:%S %z", localtime(&t));
+      time_t ti = (time_t)e->mtime;
+      strftime(mbuf, sizeof(mbuf), "%Y-%m-%d %H:%M:%S %z", localtime(&ti));
       ncaddstr(5, 18, mbuf);
     }
 
