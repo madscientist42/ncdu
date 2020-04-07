@@ -63,7 +63,7 @@ char *cropstr(const char *from, int s) {
 
 
 float formatsize(int64_t from, const char **unit) {
-  float r = from;
+  float r = (float)from;
   if (si) {
     if(r < 1000.0f)   { *unit = " B"; }
     else if(r < 1e6f) { *unit = "KB"; r/=1e3f; }
