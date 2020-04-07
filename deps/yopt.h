@@ -113,7 +113,9 @@ static inline const yopt_opt_t *_yopt_find(const yopt_opt_t *o, const char *v) {
 	return NULL;
 }
 
-
+#ifdef __GNUC__
+__attribute__((format(printf,3,4)))
+#endif
 static inline int _yopt_err(yopt_t *o, char **val, const char *fmt, ...) {
 	va_list va;
 	va_start(va, fmt);

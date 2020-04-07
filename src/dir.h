@@ -128,6 +128,9 @@ void dir_setlasterr(const char *);
 
 /* Error message on fatal error, or NULL if there hasn't been a fatal error yet. */
 extern char *dir_fatalerr;
+#ifdef __GNUC__
+__attribute__((format(printf,1,2)))
+#endif
 void dir_seterr(const char *, ...);
 
 extern int dir_ui;

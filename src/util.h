@@ -106,6 +106,9 @@ int ncresize(int, int);
 void nccreate(int, int, const char *);
 
 /* printf something somewhere in the last created window */
+#ifdef __GNUC__
+__attribute__((format(printf,3,4)))
+#endif
 void ncprint(int, int, const char *, ...);
 
 /* Add a "tab" to a window */
