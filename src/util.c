@@ -265,7 +265,7 @@ void uic_init() {
   use_default_colors();
   for(i=0; i<sizeof(colors)/sizeof(*colors)-1; i++) {
     j = i*2 + uic_theme;
-    init_pair(i+1, color_defs[j].fg, color_defs[j].bg);
+    init_pair((short)i+1, color_defs[j].fg, color_defs[j].bg);
     colors[i] = color_defs[j].attr | COLOR_PAIR(i+1);
   }
 }

@@ -190,7 +190,7 @@ static int rstring_esc(char **dest, int *destlen) {
 
   C(rfill1);
 
-#define ap(c) if(*destlen > 1) { *((*dest)++) = c; (*destlen)--; }
+#define ap(c) if(*destlen > 1) { *((*dest)++) = (char)(c); (*destlen)--; }
   switch(*ctx->buf) {
   case '"':  ap('"');  con(1); break;
   case '\\': ap('\\'); con(1); break;
@@ -459,7 +459,7 @@ static int iteminfo(void) {
     } else if(strcmp(ctx->val, "mode") == 0) {       /* mode */
       C(rint64(&iv, UINT16_MAX));
       ctx->buf_dir->flags |= FF_EXT;
-      ctx->buf_ext->mode = iv;
+      ctx->buf_ext->mode = (unsigned short)iv;
     } else if(strcmp(ctx->val, "mtime") == 0) {      /* mtime */
       C(rint64(&iv, UINT64_MAX));
       ctx->buf_dir->flags |= FF_EXT;

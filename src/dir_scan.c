@@ -74,7 +74,7 @@ static void stat_to_dir(struct stat *fs) {
     buf_dir->asize = fs->st_size;
   }
 
-  buf_ext->mode  = fs->st_mode;
+  buf_ext->mode  = (unsigned short)fs->st_mode;
   buf_ext->mtime = fs->st_mtime;
   buf_ext->uid   = (int)fs->st_uid;
   buf_ext->gid   = (int)fs->st_gid;
