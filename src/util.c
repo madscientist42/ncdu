@@ -124,14 +124,13 @@ char *fullsize(int64_t from) {
 
 char *fmtmode(unsigned short mode) {
   static char buf[11];
-  unsigned short ft = mode & S_IFMT;
-  buf[0] = ft == S_IFDIR  ? 'd'
-         : ft == S_IFREG  ? '-'
-         : ft == S_IFLNK  ? 'l'
-         : ft == S_IFIFO  ? 'p'
-         : ft == S_IFSOCK ? 's'
-         : ft == S_IFCHR  ? 'c'
-         : ft == S_IFBLK  ? 'b' : '?';
+  buf[0] = S_ISDIR(mode)  ? 'd'
+         : S_ISREG(mode)  ? '-'
+         : S_ISLNK(mode)  ? 'l'
+         : S_ISFIFO(mode) ? 'p'
+         : S_ISSOCK(mode) ? 's'
+         : S_ISCHR(mode)  ? 'c'
+         : S_ISBLK(mode)  ? 'b' : '?';
   buf[1] = mode & 0400 ? 'r' : '-';
   buf[2] = mode & 0200 ? 'w' : '-';
   buf[3] = mode & 0100 ? 'x' : '-';

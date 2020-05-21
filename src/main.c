@@ -31,7 +31,7 @@
 #include <errno.h>
 
 #include <unistd.h>
-#include <sys/time.h>
+#include <time.h>
 
 #include <yopt.h>
 
@@ -48,7 +48,7 @@ int confirm_quit = 0;
 static int min_rows = 17, min_cols = 60;
 static int ncurses_init = 0;
 static int ncurses_tty = 0; /* Explicitely open /dev/tty instead of using stdio */
-static long lastupdate = 999;
+static long lastupdate = 999999;
 
 
 static void screen_draw(void) {
@@ -70,16 +70,16 @@ static void screen_draw(void) {
  */
 int input_handle(int wait) {
   int ch;
-  struct timeval tv;
+  struct timespec ts;
 
   if(wait != 1)
     screen_draw();
   else {
-    gettimeofday(&tv, NULL);
-    tv.tv_usec = (1000*(tv.tv_sec % 1000) + (tv.tv_usec / 1000)) / update_delay;
-    if(lastupdate != tv.tv_usec) {
+    clock_gettime(CLOCK_REALTIME, &ts);
+    ts.tv_nsec = (1000000*(ts.tv_sec % 1000) + (ts.tv_nsec / 1000)) / update_delay;
+    if(lastupdate != ts.tv_nsec) {
       screen_draw();
-      lastupdate = tv.tv_usec;
+      lastupdate = ts.tv_nsec;
     }
   }
 

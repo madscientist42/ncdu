@@ -6,9 +6,13 @@ AM_INIT_AUTOMAKE([foreign std-options subdir-objects])
 
 # Check for programs.
 AC_PROG_CC
+AC_PROG_CC_C99
 AC_PROG_INSTALL
 AC_PROG_RANLIB
 PKG_PROG_PKG_CONFIG
+
+# Enable POSIX
+AC_DEFINE([_POSIX_C_SOURCE], [200809L], [Use POSIX 2008 features])
 
 # Check for header files.
 AC_CHECK_HEADERS(
@@ -25,7 +29,7 @@ AC_STRUCT_ST_BLOCKS
 
 # Check for library functions.
 AC_CHECK_FUNCS(
-  [getcwd gettimeofday fnmatch chdir rmdir unlink lstat system getenv],[],
+  [getcwd clock_gettime fnmatch chdir rmdir unlink lstat system getenv],[],
   AC_MSG_ERROR([required function missing]))
 
 AC_CHECK_FUNCS(statfs)
