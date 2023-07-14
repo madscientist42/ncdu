@@ -9,7 +9,6 @@ const util = @import("util.zig");
 const exclude = @import("exclude.zig");
 const c_statfs = @cImport(@cInclude("sys/vfs.h"));
 
-
 // Concise stat struct for fields we're interested in, with the types used by the model.
 const Stat = struct {
     blocks: model.Blocks = 0,
@@ -23,12 +22,12 @@ const Stat = struct {
     symlink: bool = false,
     ext: model.Ext = .{},
 
-    fn clamp(comptime T: type, comptime field: anytype, x: anytype) std.meta.fieldInfo(T, field).field_type {
-        return util.castClamp(std.meta.fieldInfo(T, field).field_type, x);
+    fn clamp(comptime T: type, comptime field: anytype, x: anytype) std.meta.fieldInfo(T, field).type {
+        return util.castClamp(std.meta.fieldInfo(T, field).type, x);
     }
 
-    fn truncate(comptime T: type, comptime field: anytype, x: anytype) std.meta.fieldInfo(T, field).field_type {
-        return util.castTruncate(std.meta.fieldInfo(T, field).field_type, x);
+    fn truncate(comptime T: type, comptime field: anytype, x: anytype) std.meta.fieldInfo(T, field).type {
+        return util.castTruncate(std.meta.fieldInfo(T, field).type, x);
     }
 
     fn read(parent: std.fs.Dir, name: [:0]const u8, follow: bool) !Stat {
@@ -787,7 +786,7 @@ const Import = struct {
             },
             'd' => {
                 if (eq(u8, key, "dsize")) {
-                    self.ctx.stat.blocks = @intCast(model.Blocks, self.uint(u64)>>9);
+                    self.ctx.stat.blocks = @as(model.Blocks, @intCast(self.uint(u64) >> 9));
                     return;
                 }
                 if (eq(u8, key, "dev")) {

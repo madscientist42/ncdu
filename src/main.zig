@@ -17,11 +17,10 @@ const c = @cImport(@cInclude("locale.h"));
 // This allocator never returns an error, it either succeeds or causes ncdu to quit.
 // (Which means you'll find a lot of "catch unreachable" sprinkled through the code,
 // they look scarier than they are)
-fn wrapAlloc(_: *anyopaque, len: usize, alignment: u29, len_align: u29, return_address: usize) error{OutOfMemory}![]u8 {
+fn wrapAlloc(_: *anyopaque, len: usize, alignment: u8, return_address: usize) ?[*]u8 {
     while (true) {
-        if (std.heap.c_allocator.vtable.alloc(undefined, len, alignment, len_align, return_address)) |r|
-            return r
-        else |_| {}
+        const r = std.heap.c_allocator.vtable.alloc(undefined, len, alignment, return_address);
+        if (r != null) return r;
         ui.oom();
     }
 }
@@ -272,11 +271,11 @@ fn tryReadArgsFile(path: [:0]const u8) void {
         rd.readUntilDelimiterOrEof(&linebuf, '\n')
             catch |e| ui.die("Error reading from {s}: {s}\nRun with --ignore-config to skip reading config files.\n", .{ path, ui.errorString(e) })
     ) |line_| {
-        var line = std.mem.trim(u8, line_, &std.ascii.spaces);
+        var line = std.mem.trim(u8, line_, &std.ascii.whitespace);
         if (line.len == 0 or line[0] == '#') continue;
         if (std.mem.indexOfAny(u8, line, " \t=")) |i| {
             arglist.append(allocator.dupeZ(u8, line[0..i]) catch unreachable) catch unreachable;
-            line = std.mem.trimLeft(u8, line[i+1..], &std.ascii.spaces);
+            line = std.mem.trimLeft(u8, line[i+1..], &std.ascii.whitespace);
         }
         arglist.append(allocator.dupeZ(u8, line) catch unreachable) catch unreachable;
     }
