@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: Yorhel <projects@yorhel.nl>
+// SPDX-FileCopyrightText: 2025 Ivan Stepanov <ivanstepanov@gmail.com>
 // SPDX-License-Identifier: MIT
 
+// zig fmt: off
 pub const program_version = "2.8.2";
 
 const std = @import("std");
@@ -17,6 +19,7 @@ const ui = @import("ui.zig");
 const browser = @import("browser.zig");
 const delete = @import("delete.zig");
 const util = @import("util.zig");
+const trash = @import("trash.zig");
 const exclude = @import("exclude.zig");
 const c = @import("c.zig").c;
 
@@ -34,6 +37,7 @@ test "imports" {
     _ = browser;
     _ = delete;
     _ = util;
+    _ = trash;
     _ = exclude;
 }
 
@@ -112,7 +116,8 @@ pub const config = struct {
     pub var can_shell: ?bool = null;
     pub var can_refresh: ?bool = null;
     pub var confirm_quit: bool = false;
-    pub var confirm_delete: bool = true;
+    pub const DeleteAction = enum { ask, always_trash, always_delete };
+    pub var delete_action: DeleteAction = .ask;
     pub var ignore_delete_errors: bool = false;
 };
 
@@ -304,8 +309,8 @@ fn argConfig(args: *Args, opt: Args.Option, infile: bool) !void {
         config.export_block_size = @as(usize, num) * 1024;
     } else if (opt.is("--confirm-quit")) config.confirm_quit = true
     else if (opt.is("--no-confirm-quit")) config.confirm_quit = false
-    else if (opt.is("--confirm-delete")) config.confirm_delete = true
-    else if (opt.is("--no-confirm-delete")) config.confirm_delete = false
+    else if (opt.is("--confirm-delete")) config.delete_action = .ask
+    else if (opt.is("--no-confirm-delete")) config.delete_action = .always_delete
     else if (opt.is("--color")) {
         const val = try args.arg();
         if (std.mem.eql(u8, val, "off")) config.ui_color = .off
@@ -428,6 +433,7 @@ fn help() noreturn {
     \\  --group-directories-first  Sort directories before files
     \\  --confirm-quit             Ask confirmation before quitting ncdu
     \\  --no-confirm-delete        Don't ask confirmation before deletion
+    \\  --trash-on-delete          Use trash-can by default on deletion
     \\  --color SCHEME             off / dark / dark-bg
     \\
     \\Refer to `man ncdu` for more information.
