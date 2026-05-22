@@ -353,7 +353,7 @@ fn tryReadArgsFile(path: [:0]const u8) void {
         if (std.mem.indexOfAny(u8, line, " \t=")) |i| {
             arglist[argc] = allocator.dupeZ(u8, line[0..i]) catch unreachable;
             argc += 1;
-            line = std.mem.trimLeft(u8, line[i+1..], &std.ascii.whitespace);
+            line = std.mem.trimStart(u8, line[i+1..], &std.ascii.whitespace);
         }
         arglist[argc] = allocator.dupeZ(u8, line) catch unreachable;
         argc += 1;
