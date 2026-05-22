@@ -463,7 +463,7 @@ fn readImport(path: [:0]const u8) !void {
     }
 }
 
-pub fn main() void {
+pub fn main(init: std.process.Init) void {
     ui.main_thread = std.Thread.getCurrentId();
 
     // Grab thousands_sep from the current C locale.
@@ -477,7 +477,7 @@ pub fn main() void {
     }
 
     const loadConf = blk: {
-        var args = std.process.ArgIteratorPosix.init();
+        var args = init.minimal.args.iterate();
         while (args.next()) |a|
             if (std.mem.eql(u8, a, "--ignore-config"))
                 break :blk false;
