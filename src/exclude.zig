@@ -55,7 +55,7 @@ const Pattern = struct {
     }
 
     fn parse(pat_: []const u8) *const Pattern {
-        var pat = std.mem.trimLeft(u8, pat_, "/");
+        var pat = std.mem.trimStart(u8, pat_, "/");
         const top = main.allocator.create(Pattern) catch unreachable;
         var tail = top;
         tail.sub = null;

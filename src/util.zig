@@ -193,7 +193,7 @@ pub fn expanduser(path: []const u8, alloc: std.mem.Allocator, environ_map: *std.
                 break :blk std.mem.span(p);
         return alloc.dupeZ(u8, path);
     };
-    const home = std.mem.trimRight(u8, home_raw, "/");
+    const home = std.mem.trimEnd(u8, home_raw, "/");
 
     if (home.len == 0 and path.len == len) return alloc.dupeZ(u8, "/");
     return try std.mem.concatWithSentinel(alloc, u8, &.{ home, path[len..] }, 0);
