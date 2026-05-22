@@ -509,8 +509,8 @@ pub fn main(init: std.process.Init) void {
     var export_bin: ?[:0]const u8 = null;
     var quit_after_scan = false;
     {
-        const arglist = std.process.argsAlloc(allocator) catch unreachable;
-        defer std.process.argsFree(allocator, arglist);
+        const arglist = init.minimal.args.toSlice(allocator) catch unreachable;
+        defer allocator.free(arglist);
         var args = Args.init(arglist);
         _ = args.next() catch unreachable; // program name
         while (args.next() catch unreachable) |opt| {
