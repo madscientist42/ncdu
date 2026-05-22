@@ -62,7 +62,7 @@ const ZstdWriter = struct {
 };
 
 pub const Writer = struct {
-    fd: std.fs.File,
+    fd: std.Io.File,
     zstd: ?*ZstdWriter = null,
     // Must be large enough to hold PATH_MAX*6 plus some overhead.
     // (The 6 is because, in the worst case, every byte expands to a "\u####"
@@ -138,7 +138,7 @@ pub const Writer = struct {
         ctx.write(buf[index..]);
     }
 
-    fn init(out: std.fs.File) *Writer {
+    fn init(out: std.Io.File) *Writer {
         var ctx = main.allocator.create(Writer) catch unreachable;
         ctx.* = .{ .fd = out };
         if (main.config.compress) ctx.zstd = ZstdWriter.create();
@@ -265,6 +265,6 @@ pub fn done() void {
     main.allocator.destroy(global.writer);
 }
 
-pub fn setupOutput(out: std.fs.File) void {
+pub fn setupOutput(out: std.Io.File) void {
     global.writer = Writer.init(out);
 }

@@ -121,8 +121,8 @@ pub const config = struct {
 
 pub var state: enum { scan, browse, refresh, shell, delete } = .scan;
 
-const stdin = if (@hasDecl(std.io, "getStdIn")) std.io.getStdIn() else std.fs.File.stdin();
-const stdout = if (@hasDecl(std.io, "getStdOut")) std.io.getStdOut() else std.fs.File.stdout();
+const stdin = std.Io.File.stdin();
+const stdout = std.Io.File.stdout();
 
 // Simple generic argument parser, supports getopt_long() style arguments.
 const Args = struct {
@@ -326,12 +326,12 @@ fn argConfig(args: *Args, opt: Args.Option, infile: bool) !void {
 }
 
 fn tryReadArgsFile(path: [:0]const u8) void {
-    var f = std.fs.cwd().openFileZ(path, .{}) catch |e| switch (e) {
+    var f = std.Io.Dir.cwd().openFile(io, path, .{}) catch |e| switch (e) {
         error.FileNotFound => return,
         error.NotDir => return,
         else => ui.die("Error opening {s}: {s}\nRun with --ignore-config to skip reading config files.\n", .{ path, ui.errorString(e) }),
     };
-    defer f.close();
+    defer f.close(io);
 
     var line_buf: [4096]u8 = undefined;
     var line_rd = util.LineReader.init(io, f, &line_buf);
@@ -374,12 +374,12 @@ fn tryReadArgsFile(path: [:0]const u8) void {
 }
 
 fn version() noreturn {
-    stdout.writeAll("ncdu " ++ program_version ++ "\n") catch {};
+    stdout.writeStreamingAll(io, "ncdu " ++ program_version ++ "\n") catch {};
     std.process.exit(0);
 }
 
 fn help() noreturn {
-    stdout.writeAll(
+    stdout.writeStreamingAll(io,
     \\ncdu <options> <directory>
     \\
     \\Mode selection:
@@ -438,11 +438,11 @@ fn help() noreturn {
 
 
 fn readExcludeFile(path: [:0]const u8) !void {
-    const f = try std.fs.cwd().openFileZ(path, .{});
-    defer f.close();
+    const f = try std.Io.Dir.cwd().openFile(io, path, .{});
+    defer f.close(io);
 
     var line_buf: [4096]u8 = undefined;
-    var line_rd = util.LineReader.init(f, &line_buf);
+    var line_rd = util.LineReader.init(io, f, &line_buf);
     while (try line_rd.read()) |line| {
         if (line.len > 0)
             exclude.addPattern(line);
@@ -452,17 +452,17 @@ fn readExcludeFile(path: [:0]const u8) !void {
 fn readImport(path: [:0]const u8) !void {
     const fd =
         if (std.mem.eql(u8, "-", path)) stdin
-        else try std.fs.cwd().openFileZ(path, .{});
-    errdefer fd.close();
+        else try std.Io.Dir.cwd().openFile(io, path, .{});
+    errdefer fd.close(io);
 
     var buf: [8]u8 = undefined;
-    if (8 != try fd.readAll(&buf)) return error.EndOfStream;
+    if (8 != try fd.readPositionalAll(io, &buf, 0)) return error.EndOfStream;
     if (std.mem.eql(u8, &buf, bin_export.SIGNATURE)) {
         try bin_reader.open(fd);
         config.binreader = true;
     } else {
         json_import.import(fd, &buf);
-        fd.close();
+        fd.close(io);
     }
 }
 
@@ -540,8 +540,8 @@ pub fn main(init: std.process.Init) void {
     if (@import("builtin").os.tag != .linux and config.exclude_kernfs)
         ui.die("The --exclude-kernfs flag is currently only supported on Linux.\n", .{});
 
-    const out_tty = stdout.isTty();
-    const in_tty = stdin.isTty();
+    const out_tty = stdout.isTty(io) catch unreachable;
+    const in_tty = stdin.isTty(io) catch unreachable;
     if (config.scan_ui == null) {
         if (export_json orelse export_bin) |f| {
             if (!out_tty or std.mem.eql(u8, f, "-")) config.scan_ui = .none
@@ -558,14 +558,14 @@ pub fn main(init: std.process.Init) void {
     if (export_json) |f| {
         const file =
             if (std.mem.eql(u8, f, "-")) stdout
-            else std.fs.cwd().createFileZ(f, .{})
+            else std.Io.Dir.cwd().createFile(io, f, .{})
                  catch |e| ui.die("Error opening export file: {s}.\n", .{ui.errorString(e)});
         json_export.setupOutput(file);
         sink.global.sink = .json;
     } else if (export_bin) |f| {
         const file =
             if (std.mem.eql(u8, f, "-")) stdout
-            else std.fs.cwd().createFileZ(f, .{})
+            else std.Io.Dir.cwd().createFile(io, f, .{})
                  catch |e| ui.die("Error opening export file: {s}.\n", .{ui.errorString(e)});
         bin_export.setupOutput(file);
         sink.global.sink = .bin;

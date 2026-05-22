@@ -10,7 +10,7 @@ const ui = @import("ui.zig");
 const c = @import("c.zig").c;
 
 pub const global = struct {
-    var fd: std.fs.File = undefined;
+    var fd: std.Io.File = undefined;
     var index: std.ArrayListUnmanaged(u8) = .empty;
     var file_off: u64 = 0;
     var lock: std.Thread.Mutex = .{};
@@ -457,9 +457,9 @@ pub fn done(threads: []sink.Thread) void {
     global.fd.close();
 }
 
-pub fn setupOutput(fd: std.fs.File) void {
+pub fn setupOutput(fd: std.Io.File) void {
     global.fd = fd;
-    fd.writeAll(SIGNATURE) catch |e|
+    fd.writeStreamingAll(main.io, SIGNATURE) catch |e|
         ui.die("Error writing to file: {s}.\n", .{ ui.errorString(e) });
     global.file_off = 8;
 

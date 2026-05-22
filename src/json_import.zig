@@ -37,7 +37,7 @@ const ZstdReader = struct {
         main.allocator.destroy(r);
     }
 
-    fn read(r: *ZstdReader, f: std.fs.File, out: []u8) !usize {
+    fn read(r: *ZstdReader, f: std.Io.File, out: []u8) !usize {
         while (true) {
             if (r.in.size == r.in.pos) {
                 r.in.pos = 0;
@@ -63,7 +63,7 @@ const ZstdReader = struct {
 // strings.
 
 const Parser = struct {
-    rd: std.fs.File,
+    rd: std.Io.File,
     zstd: ?*ZstdReader = null,
     rdoff: usize = 0,
     rdsize: usize = 0,
@@ -528,7 +528,7 @@ fn item(ctx: *Ctx, parent: ?*sink.Dir, dev: u64) void {
 }
 
 
-pub fn import(fd: std.fs.File, head: []const u8) void {
+pub fn import(fd: std.Io.File, head: []const u8) void {
     const sink_threads = sink.createThreads(1);
     defer sink.done();
 
