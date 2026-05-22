@@ -190,7 +190,7 @@ pub const Entry = extern struct {
 
 const DevId = u30; // Can be reduced to make room for more flags in Dir.Packed.
 
-pub const Dir = extern struct {
+pub const Dir = struct {
     entry: Entry,
 
     sub: Ref = .{ .ptr = null },
