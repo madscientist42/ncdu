@@ -292,9 +292,9 @@ fn drawConsole() void {
         var ansi: ?bool = null;
         var lines_written: usize = 0;
     };
-    const stderr = if (@hasDecl(std.io, "getStdErr")) std.io.getStdErr() else std.fs.File.stderr();
+    const stderr = std.Io.File.stderr();
     const ansi = st.ansi orelse blk: {
-        const t = stderr.supportsAnsiEscapeCodes();
+        const t = stderr.supportsAnsiEscapeCodes(main.io) catch unreachable;
         st.ansi = t;
         break :blk t;
     };
