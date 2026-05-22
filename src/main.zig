@@ -88,7 +88,7 @@ pub const config = struct {
     pub var compress: bool = false;
     pub var export_block_size: ?usize = null;
 
-    pub var update_delay: u64 = 100*std.time.ns_per_ms;
+    pub var update_delay: u64 = std.Io.Duration.fromMilliseconds(100).nanoseconds;
     pub var scan_ui: ?enum { none, line, full } = null;
     pub var si: bool = false;
     pub var nc_tty: bool = false;
@@ -633,7 +633,7 @@ pub var event_delay_timer: std.Io.Timestamp = undefined;
 pub fn handleEvent(block: bool, force_draw: bool) void {
     while (ui.oom_threads.load(.monotonic) > 0) ui.oom();
 
-    if (block or force_draw or event_delay_timer.read() > config.update_delay) {
+    if (block or force_draw or event_delay_timer.untilNow(io, .awake).nanoseconds > config.update_delay) {
         if (ui.inited) _ = c.erase();
         switch (state) {
             .scan, .refresh => sink.draw(),
@@ -642,7 +642,7 @@ pub fn handleEvent(block: bool, force_draw: bool) void {
             .shell => unreachable,
         }
         if (ui.inited) _ = c.refresh();
-        event_delay_timer.reset();
+        event_delay_timer = .now(io, .awake);
     }
     if (!ui.inited) {
         std.debug.assert(!block);

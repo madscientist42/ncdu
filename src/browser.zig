@@ -137,7 +137,7 @@ pub fn loadDir(next_sel: u64) void {
     // XXX: The current dir listing is wiped before loading the new one, which
     // causes the screen to flicker a bit when the loading indicator is drawn.
     // Should we keep the old listing around?
-    main.event_delay_timer.reset();
+    main.event_delay_timer = .now(main.io, .awake);
     _ = dir_alloc.reset(.free_all);
     dir_items.shrinkRetainingCapacity(0);
     dir_refs.shrinkRetainingCapacity(0);
@@ -310,7 +310,7 @@ const Row = struct {
                 max *= bar_size;
                 num *= bar_size;
             }
-           
+
             const perblock = std.math.divFloor(u64, max, bar_size) catch unreachable;
             self.bg.fg(.graph);
             for (0..bar_size) |_| {
