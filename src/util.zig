@@ -173,14 +173,14 @@ test "strnatcmp" {
 }
 
 
-pub fn expanduser(path: []const u8, alloc: std.mem.Allocator) ![:0]u8 {
+pub fn expanduser(path: []const u8, alloc: std.mem.Allocator, environ_map: *std.process.Environ.Map) ![:0]u8 {
     if (path.len == 0 or path[0] != '~') return alloc.dupeZ(u8, path);
 
     const len = std.mem.indexOfScalar(u8, path, '/') orelse path.len;
     const home_raw = blk: {
         const pwd = pwd: {
             if (len == 1) {
-                if (std.posix.getenvZ("HOME")) |p| break :blk p;
+                if (environ_map.get("HOME")) |p| break :blk p;
                 break :pwd c.getpwuid(c.getuid());
             } else {
                 const name = try alloc.dupeZ(u8, path[1..len]);
