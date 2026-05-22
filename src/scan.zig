@@ -107,7 +107,7 @@ const State = struct {
     // impossible for me to predict how that ends up affecting performance.
     queue: [QUEUE_SIZE]*Dir = undefined,
     queue_len: std.atomic.Value(usize) = std.atomic.Value(usize).init(0),
-    queue_lock: std.Thread.Mutex = .{},
+    queue_lock: std.Io.Mutex = .init,
     queue_cond: std.Thread.Condition = .{},
 
     threads: []Thread,
@@ -121,8 +121,8 @@ const State = struct {
     fn tryPush(self: *State, d: *Dir) bool {
         if (self.queue_len.load(.acquire) == QUEUE_SIZE) return false;
         {
-            self.queue_lock.lock();
-            defer self.queue_lock.unlock();
+            self.queue_lock.lock(main.io) catch unreachable;
+            defer self.queue_lock.unlock(main.io);
             if (self.queue_len.load(.monotonic) == QUEUE_SIZE) return false;
             const slot = self.queue_len.fetchAdd(1, .monotonic);
             self.queue[slot] = d;
@@ -133,8 +133,8 @@ const State = struct {
 
     // Blocks while the queue is empty, returns null when all threads are blocking.
     fn waitPop(self: *State) ?*Dir {
-        self.queue_lock.lock();
-        defer self.queue_lock.unlock();
+        self.queue_lock.lock(main.io) catch unreachable;
+        defer self.queue_lock.unlock(main.io);
 
         self.waiting += 1;
         while (self.queue_len.load(.monotonic) == 0) {
