@@ -135,7 +135,7 @@ pub const Thread = struct {
             if (global.file_off >= (1<<40)) ui.die("Export data file has grown too large, please report a bug.\n", .{});
             global.index.items[4..][t.block_num*8..][0..8].* = bigu64((global.file_off << 24) + block.items.len);
             global.file_off += block.items.len;
-            global.fd.writeAll(block.items) catch |e|
+            global.fd.writeStreamingAll(main.io, block.items) catch |e|
                 ui.die("Error writing to file: {s}.\n", .{ ui.errorString(e) });
         }
 
@@ -450,11 +450,11 @@ pub fn done(threads: []sink.Thread) void {
     global.index.appendSlice(main.allocator, &bigu64(global.root_itemref)) catch unreachable;
     global.index.appendSlice(main.allocator, &blockHeader(1, @intCast(global.index.items.len + 4))) catch unreachable;
     global.index.items[0..4].* = blockHeader(1, @intCast(global.index.items.len));
-    global.fd.writeAll(global.index.items) catch |e|
+    global.fd.writeStreamingAll(main.io, global.index.items) catch |e|
         ui.die("Error writing to file: {s}.\n", .{ ui.errorString(e) });
     global.index.clearAndFree(main.allocator);
 
-    global.fd.close();
+    global.fd.close(main.io);
 }
 
 pub fn setupOutput(fd: std.Io.File) void {
