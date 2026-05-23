@@ -609,7 +609,7 @@ pub fn main(init: std.process.Init) void {
             },
             .shell => {
                 const shell = environ_map.get("NCDU_SHELL") orelse environ_map.get("SHELL") orelse "/bin/sh";
-                ui.runCmd(&.{shell}, browser.dir_path, false);
+                ui.runCmd(&.{shell}, browser.dir_path, environ_map.clone(allocator) catch unreachable, false);
                 state = .browse;
             },
             .delete => {

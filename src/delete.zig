@@ -74,8 +74,7 @@ fn deleteItem(dir: std.Io.Dir, path: [:0]const u8, ptr: *align(1) ?*model.Entry)
 // Returns true if the item has been deleted successfully.
 fn deleteCmd(path: [:0]const u8, ptr: *align(1) ?*model.Entry) bool {
     {
-        var env = std.process.getEnvMap(main.allocator) catch unreachable;
-        defer env.deinit();
+        var env = main.environ_map.clone(main.allocator) catch unreachable;
         env.put("NCDU_DELETE_PATH", path) catch unreachable;
 
         // Since we're passing the path as an environment variable and go through
@@ -83,7 +82,7 @@ fn deleteCmd(path: [:0]const u8, ptr: *align(1) ?*model.Entry) bool {
         // shell escaping.
         const cmd = std.fmt.allocPrint(main.allocator, "{s} \"$NCDU_DELETE_PATH\"", .{main.config.delete_command}) catch unreachable;
         defer main.allocator.free(cmd);
-        ui.runCmd(&.{"/bin/sh", "-c", cmd}, null, &env, true);
+        ui.runCmd(&.{"/bin/sh", "-c", cmd}, null, env, true);
     }
 
     const stat = scan.statAt(std.fs.cwd(), path, false, null) catch {

@@ -645,10 +645,10 @@ fn waitInput() void {
     _ = rd.interface.discardDelimiterExclusive('\n') catch unreachable;
 }
 
-pub fn runCmd(cmd: []const []const u8, cwd: ?[]const u8, reporterr: bool) void {
+pub fn runCmd(cmd: []const []const u8, cwd: ?[]const u8, environ: std.process.Environ.Map, reporterr: bool) void {
     deinit();
     defer init();
-    var env = main.environ_map.clone(main.allocator) catch unreachable;
+    var env = @constCast(&environ);
     defer env.deinit();
 
     // NCDU_LEVEL can only count to 9, keeps the implementation simple.
@@ -664,7 +664,7 @@ pub fn runCmd(cmd: []const []const u8, cwd: ?[]const u8, reporterr: bool) void {
     var child = std.process.spawn(main.io, .{
         .argv = cmd,
         .cwd = if (cwd) |p| .{ .path = p } else .inherit,
-        .environ_map = &env,
+        .environ_map = env,
     }) catch |e| die("Failed to spawn process: {s}", .{errorString(e)});
 
     const term = child.wait(main.io) catch |e| blk: {
