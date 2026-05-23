@@ -649,9 +649,11 @@ fn waitInput() void {
     }
 }
 
-pub fn runCmd(cmd: []const []const u8, cwd: ?[]const u8, env: *std.process.EnvMap, reporterr: bool) void {
+pub fn runCmd(cmd: []const []const u8, cwd: ?[]const u8, reporterr: bool) void {
     deinit();
     defer init();
+    var env = main.environ_map.clone(main.allocator) catch unreachable;
+    defer env.deinit();
 
     // NCDU_LEVEL can only count to 9, keeps the implementation simple.
     if (env.get("NCDU_LEVEL")) |l|
