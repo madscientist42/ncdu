@@ -640,13 +640,9 @@ pub fn getch(block: bool) i32 {
 }
 
 fn waitInput() void {
-    if (@hasDecl(std.io, "getStdIn")) {
-        std.io.getStdIn().reader().skipUntilDelimiterOrEof('\n') catch unreachable;
-    } else {
-        var buf: [512]u8 = undefined;
-        var rd = std.fs.File.stdin().reader(&buf);
-        _ = rd.interface.discardDelimiterExclusive('\n') catch unreachable;
-    }
+    var buf: [512]u8 = undefined;
+    var rd = std.Io.File.stdin().reader(main.io, &buf);
+    _ = rd.interface.discardDelimiterExclusive('\n') catch unreachable;
 }
 
 pub fn runCmd(cmd: []const []const u8, cwd: ?[]const u8, reporterr: bool) void {
